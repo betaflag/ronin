@@ -1,0 +1,28 @@
+schema: spec-driven
+
+context: |
+  Ronin — Lightweight Remote Monitoring & Management (RMM) for a ~50 device fleet (Windows + macOS).
+  Two binaries, no cloud server required.
+
+  Architecture:
+  - `ronin` — TUI + embedded WebSocket server on localhost:9090, exposed via Cloudflare Tunnel (free).
+  - `ronin-agent` — Runs on endpoints, dials out over WSS. Firewall-friendly (outbound only).
+  - All messages use a JSON envelope: { type, id, agent_id, timestamp, payload }.
+  - Agents auto-reconnect with exponential backoff (1s → 60s cap), heartbeat + metrics every 30s.
+
+  Tech stack: Go, bubbletea + lipgloss + bubbles (TUI), gorilla/websocket, gopsutil/v3, google/uuid.
+  TUI theme: dark background, neon green/cyan accents (hacker aesthetic).
+
+  Message types: heartbeat, shell.req/res, fs.ls.req/res, fs.pull.req/res, fs.push.req/res, sw.req/res, alert.
+  Server keeps an in-memory AgentInfo registry (no database).
+
+  Project structure:
+  - cmd/ronin/ — TUI + embedded server entry point
+  - cmd/ronin-agent/ — Agent binary entry point
+  - internal/protocol/ — Shared message types & envelope
+  - internal/server/ — WebSocket server, agent registry, message routing
+  - internal/agent/ — Agent logic (heartbeat, shell, filesystem, software, sysinfo)
+  - internal/tui/ — Bubbletea TUI (dashboard, detail, shell, filebrowser, alerts, styles)
+
+  TUI views: Dashboard (fleet table), Agent Detail, Remote Shell, File Browser, Alerts Panel.
+  Cross-compile targets: darwin/arm64, darwin/amd64, windows/amd64.
